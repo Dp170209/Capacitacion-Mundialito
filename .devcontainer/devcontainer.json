@@ -1,0 +1,17 @@
+{
+  "name": "Mundialito PHP y Postgres",
+  "dockerComposeFile": "../docker-compose.yml",
+  "service": "php",
+  "runServices": ["php", "postgres"],
+  "workspaceFolder": "/workspace",
+  "shutdownAction": "stopCompose",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bmewburn.vscode-intelephense-client",
+        "open-southeners.laravel-pint",
+        "mikestead.dotenv"
+      ]
+    }
+  }
+}
