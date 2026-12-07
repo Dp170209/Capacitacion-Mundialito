@@ -36,28 +36,20 @@ class JornadaController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'user_id' => 'nullable|exists:users,id',
-            'titulo' => 'required|string|max:150',
-            'metodo_seleccion' => 'required|in:VOTACION,SORTEO',
-            'equipos' => 'required|array|min:2',
-            'equipos.*' => 'required|string|max:100',
-        ]);
-
-        return DB::transaction(function () use ($validated) {
+        return DB::transaction(function () use ($request) {
             do {
                 $codigo = 'MC-' . strtoupper(Str::random(4));
             } while (Jornada::where('codigo', $codigo)->exists());
 
             $jornada = Jornada::create([
-                'user_id' => $validated['user_id'] ?? 1,
-                'titulo' => $validated['titulo'],
+                'user_id' => $request->user_id ?? 1,
+                'titulo' => $request->titulo,
                 'codigo' => $codigo,
-                'metodo_seleccion' => $validated['metodo_seleccion'],
+                'metodo_seleccion' => $request->metodo_seleccion,
                 'estado' => 'CONVOCATORIA',
             ]);
 
-            foreach ($validated['equipos'] as $nombreEquipo) {
+            foreach ($request->equipos as $nombreEquipo) {
                 Equipo::create([
                     'jornada_id' => $jornada->id,
                     'nombre' => $nombreEquipo,
@@ -86,10 +78,7 @@ class JornadaController extends Controller
             if ($conteoVotos) {
                 $juego = Juego::find($conteoVotos->juego_id);
             } else {
-                $validated = $request->validate([
-                    'juego_id' => 'required|exists:juegos,id',
-                ]);
-                $juego = Juego::findOrFail($validated['juego_id']);
+                $juego = Juego::findOrFail($request->juego_id);
             }
         }
 
@@ -106,19 +95,12 @@ class JornadaController extends Controller
 
     public function asignarEquipos(Request $request, Jornada $jornada): JsonResponse
     {
-        $validated = $request->validate([
-            'modo' => 'required|in:MANUAL,SORTEO',
-            'asignaciones' => 'required_if:modo,MANUAL|array|min:1',
-            'asignaciones.*.participante_id' => 'required_if:modo,MANUAL|exists:participantes,id',
-            'asignaciones.*.equipo_id' => 'required_if:modo,MANUAL|exists:equipos,id',
-        ]);
-
         $equipos = $jornada->equipos()->get();
         if ($equipos->count() < 2) {
             return response()->json(['message' => 'Se necesitan al menos 2 equipos en la jornada.'], 422);
         }
 
-        if ($validated['modo'] === 'SORTEO') {
+        if ($request->modo === 'SORTEO') {
             $participantes = $jornada->participantes()->inRandomOrder()->get();
 
             if ($participantes->count() < 2) {
@@ -131,7 +113,7 @@ class JornadaController extends Controller
                 $participante->update(['equipo_id' => $equipoAsignado->id]);
             }
         } else {
-            foreach ($validated['asignaciones'] as $item) {
+            foreach ($request->asignaciones as $item) {
                 $jornada->participantes()
                     ->where('id', $item['participante_id'])
                     ->update(['equipo_id' => $item['equipo_id']]);

@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 
 class JuegoController extends Controller
 {
-    //
     public function index(): JsonResponse
     {
         $juegos = Juego::orderBy('id')->get();
@@ -19,14 +18,9 @@ class JuegoController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'nombre' => 'required|string|max:100|unique:juegos,nombre',
-            'disponible' => 'boolean',
-        ]);
-
         $juego = Juego::create([
-            'nombre' => $validated['nombre'],
-            'disponible' => $validated['disponible'] ?? true,
+            'nombre' => $request->nombre,
+            'disponible' => $request->disponible ?? true,
         ]);
 
         return response()->json($juego, 201);

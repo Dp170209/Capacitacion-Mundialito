@@ -20,12 +20,8 @@ class ParticipanteController extends Controller
             return response()->json(['message' => 'Esta jornada ya finalizó.'], 422);
         }
 
-        $validated = $request->validate([
-            'nombre_apodo' => 'required|string|max:100',
-        ]);
-
         $existe = Participante::where('jornada_id', $jornada->id)
-            ->where('nombre_apodo', $validated['nombre_apodo'])
+            ->where('nombre_apodo', $request->nombre_apodo)
             ->exists();
 
         if ($existe) {
@@ -34,7 +30,7 @@ class ParticipanteController extends Controller
 
         $participante = Participante::create([
             'jornada_id' => $jornada->id,
-            'nombre_apodo' => $validated['nombre_apodo'],
+            'nombre_apodo' => $request->nombre_apodo,
             'puede_anotar' => false,
         ]);
 
@@ -52,16 +48,11 @@ class ParticipanteController extends Controller
             return response()->json(['message' => 'Esta jornada define el juego por sorteo, no por votación.'], 422);
         }
 
-        $validated = $request->validate([
-            'participante_id' => 'required|exists:participantes,id',
-            'juego_id' => 'required|exists:juegos,id',
-        ]);
-
-        $participante = Participante::where('id', $validated['participante_id'])
+        $participante = Participante::where('id', $request->participante_id)
             ->where('jornada_id', $jornada->id)
             ->firstOrFail();
 
-        $juego = Juego::findOrFail($validated['juego_id']);
+        $juego = Juego::findOrFail($request->juego_id);
         if (! $juego->disponible) {
             return response()->json(['message' => 'El juego seleccionado no está disponible hoy.'], 422);
         }

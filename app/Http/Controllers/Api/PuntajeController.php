@@ -14,13 +14,7 @@ class PuntajeController extends Controller
 {
     public function anotarParticipante(Request $request, Equipo $equipo): JsonResponse
     {
-        $validated = $request->validate([
-            'participante_id' => 'required|exists:participantes,id',
-            'puntos' => 'required|integer|min:1',
-            'motivo' => 'nullable|string|max:255',
-        ]);
-
-        $participante = Participante::where('id', $validated['participante_id'])
+        $participante = Participante::where('id', $request->participante_id)
             ->where('jornada_id', $equipo->jornada_id)
             ->firstOrFail();
 
@@ -30,16 +24,16 @@ class PuntajeController extends Controller
             ], 403);
         }
 
-        return DB::transaction(function () use ($equipo, $participante, $validated) {
+        return DB::transaction(function () use ($equipo, $participante, $request) {
             $registro = HistorialPuntaje::create([
                 'equipo_id' => $equipo->id,
                 'participante_id' => $participante->id,
-                'puntos' => $validated['puntos'],
+                'puntos' => $request->puntos,
                 'es_correccion' => false,
-                'motivo' => $validated['motivo'] ?? 'Punto anotado en partida',
+                'motivo' => $request->motivo ?? 'Punto anotado en partida',
             ]);
 
-            $equipo->increment('puntaje_total', $validated['puntos']);
+            $equipo->increment('puntaje_total', $request->puntos);
 
             return response()->json([
                 'message' => 'Puntos registrados.',
@@ -51,22 +45,16 @@ class PuntajeController extends Controller
 
     public function corregirOrganizador(Request $request, Equipo $equipo): JsonResponse
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'puntos' => 'required|integer|not_in:0',
-            'motivo' => 'required|string|max:255',
-        ]);
-
-        return DB::transaction(function () use ($equipo, $validated) {
+        return DB::transaction(function () use ($equipo, $request) {
             $registro = HistorialPuntaje::create([
                 'equipo_id' => $equipo->id,
-                'user_id' => $validated['user_id'],
-                'puntos' => $validated['puntos'],
+                'user_id' => $request->user_id ?? 1,
+                'puntos' => $request->puntos,
                 'es_correccion' => true,
-                'motivo' => $validated['motivo'],
+                'motivo' => $request->motivo,
             ]);
 
-            $nuevoTotal = max(0, $equipo->puntaje_total + $validated['puntos']);
+            $nuevoTotal = max(0, $equipo->puntaje_total + $request->puntos);
             $equipo->update(['puntaje_total' => $nuevoTotal]);
 
             return response()->json([
