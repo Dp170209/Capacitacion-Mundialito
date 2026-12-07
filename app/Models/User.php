@@ -29,4 +29,13 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function jornadas(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Jornada::class, 'user_id');
+    }
+
+    public function correccionesPuntaje(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(HistorialPuntaje::class, 'user_id');
+    }
 }
