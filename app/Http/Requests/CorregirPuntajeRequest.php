@@ -27,7 +27,8 @@ class CorregirPuntajeRequest extends FormRequest
             'user_id.exists' => 'El organizador indicado no existe.',
             'puntos.required' => 'Los puntos de ajuste son obligatorios.',
             'puntos.not_in' => 'El ajuste de puntos no puede ser 0.',
-            'motivo.required' => 'El motivo de la corrección es obligatorio para la auditoria.',
+            'motivo.required' => 'El motivo de la correccion es obligatorio para la auditoria.',
+            'motivo.max' => 'El motivo de la correcion no puede pasar los 255 caracteres.',
         ];
     }
 }
