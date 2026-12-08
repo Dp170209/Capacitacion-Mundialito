@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    //Migracion de mi tabla participantes 
     public function up(): void
     {
         Schema::create('participantes', function (Blueprint $table) {

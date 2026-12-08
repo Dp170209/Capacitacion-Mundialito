@@ -10,12 +10,9 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        //primer usuario en crearse para que sea el organizador de las jornadas
 
         User::firstOrCreate(
             ['email' => 'organizador@mundialito.com'],

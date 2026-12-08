@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-
+//creacion de la tabla de juegos con su repectiva relacion con la tabla de jornada
 class Juego extends Model
 {
     use softDeletes;

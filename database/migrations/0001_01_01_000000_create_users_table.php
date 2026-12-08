@@ -6,9 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
+    //Migracion de mi tabla users y use de base la clase anterior que ya poseia el email
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {

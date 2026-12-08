@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+
+//construccion de tabla historial puntaje con las relaciones que tiene con la tabla equipo, user y participante
 class HistorialPuntaje extends Model
 {
     protected $table = 'historial_puntajes';

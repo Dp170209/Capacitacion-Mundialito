@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+// creacion de la tabla jornada con sus repectivas relaciones con las tablas de user, juego, equipo, participante y voto
 class Jornada extends Model
 {
     use SoftDeletes;

@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 class JuegoSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * se corre la seed de los juegos que habran para el mundialito
      */
     public function run(): void
     {

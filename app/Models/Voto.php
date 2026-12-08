@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+//creacion de la tabla voto con sus relaciones con la tablas de jornada, participante y juego
 class Voto extends Model
 {
     protected $table = 'votos';
