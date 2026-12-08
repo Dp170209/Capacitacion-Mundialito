@@ -3,16 +3,17 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\UnirseJornadaRequest;
+use App\Http\Requests\VotarJuegoRequest;
 use App\Models\Jornada;
 use App\Models\Juego;
 use App\Models\Participante;
 use App\Models\Voto;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class ParticipanteController extends Controller
 {
-    public function unirse(Request $request, string $codigo): JsonResponse
+    public function unirse(UnirseJornadaRequest $request, string $codigo): JsonResponse
     {
         $jornada = Jornada::where('codigo', strtoupper($codigo))->firstOrFail();
 
@@ -40,7 +41,7 @@ class ParticipanteController extends Controller
         ], 201);
     }
 
-    public function votar(Request $request, string $codigo): JsonResponse
+    public function votar(VotarJuegoRequest $request, string $codigo): JsonResponse
     {
         $jornada = Jornada::where('codigo', strtoupper($codigo))->firstOrFail();
 

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CrearJuegoRequest;
 use App\Models\Juego;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class JuegoController extends Controller
 {
@@ -16,7 +16,7 @@ class JuegoController extends Controller
         return response()->json($juegos);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CrearJuegoRequest $request): JsonResponse
     {
         $juego = Juego::create([
             'nombre' => $request->nombre,

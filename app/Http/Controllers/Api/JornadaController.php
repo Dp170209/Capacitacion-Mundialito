@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AsignarEquiposRequest;
+use App\Http\Requests\CrearJornadaRequest;
 use App\Models\Equipo;
 use App\Models\Jornada;
 use App\Models\Juego;
@@ -34,14 +36,14 @@ class JornadaController extends Controller
         return response()->json($jornada);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CrearJornadaRequest $request): JsonResponse
     {
-        return DB::transaction(function () use ($request) {
+        $jornada = DB::transaction(function () use ($request) {
             do {
                 $codigo = 'MC-' . strtoupper(Str::random(4));
             } while (Jornada::where('codigo', $codigo)->exists());
 
-            $jornada = Jornada::create([
+            $nuevaJornada = Jornada::create([
                 'user_id' => $request->user_id ?? 1,
                 'titulo' => $request->titulo,
                 'codigo' => $codigo,
@@ -51,13 +53,15 @@ class JornadaController extends Controller
 
             foreach ($request->equipos as $nombreEquipo) {
                 Equipo::create([
-                    'jornada_id' => $jornada->id,
+                    'jornada_id' => $nuevaJornada->id,
                     'nombre' => $nombreEquipo,
                 ]);
             }
 
-            return response()->json($jornada->load('equipos'), 201);
+            return $nuevaJornada;
         });
+
+        return response()->json($jornada->load('equipos'), 201);
     }
 
     public function definirJuego(Request $request, Jornada $jornada): JsonResponse
@@ -93,7 +97,7 @@ class JornadaController extends Controller
         ]);
     }
 
-    public function asignarEquipos(Request $request, Jornada $jornada): JsonResponse
+    public function asignarEquipos(AsignarEquiposRequest $request, Jornada $jornada): JsonResponse
     {
         $equipos = $jornada->equipos()->get();
         if ($equipos->count() < 2) {
@@ -108,16 +112,20 @@ class JornadaController extends Controller
             }
 
             $totalEquipos = $equipos->count();
-            foreach ($participantes as $index => $participante) {
-                $equipoAsignado = $equipos[$index % $totalEquipos];
-                $participante->update(['equipo_id' => $equipoAsignado->id]);
-            }
+            DB::transaction(function () use ($participantes, $equipos, $totalEquipos) {
+                foreach ($participantes as $index => $participante) {
+                    $equipoAsignado = $equipos[$index % $totalEquipos];
+                    $participante->update(['equipo_id' => $equipoAsignado->id]);
+                }
+            });
         } else {
-            foreach ($request->asignaciones as $item) {
-                $jornada->participantes()
-                    ->where('id', $item['participante_id'])
-                    ->update(['equipo_id' => $item['equipo_id']]);
-            }
+            DB::transaction(function () use ($request, $jornada) {
+                foreach ($request->asignaciones as $item) {
+                    $jornada->participantes()
+                        ->where('id', $item['participante_id'])
+                        ->update(['equipo_id' => $item['equipo_id']]);
+                }
+            });
         }
 
         $jornada->update(['estado' => 'EN_CURSO']);
@@ -130,13 +138,13 @@ class JornadaController extends Controller
 
     public function finalizar(Jornada $jornada): JsonResponse
     {
-        return DB::transaction(function () use ($jornada) {
-            $equipos = $jornada->equipos()->orderByDesc('puntaje_total')->get();
+        $equipos = $jornada->equipos()->orderByDesc('puntaje_total')->get();
 
-            if ($equipos->isEmpty()) {
-                return response()->json(['message' => 'No hay equipos en esta jornada.'], 422);
-            }
+        if ($equipos->isEmpty()) {
+            return response()->json(['message' => 'No hay equipos en esta jornada.'], 422);
+        }
 
+        DB::transaction(function () use ($equipos, $jornada) {
             $puntajeMaximo = $equipos->first()->puntaje_total;
 
             foreach ($equipos as $equipo) {
@@ -146,11 +154,11 @@ class JornadaController extends Controller
             }
 
             $jornada->update(['estado' => 'FINALIZADA']);
-
-            return response()->json([
-                'message' => 'Jornada finalizada.',
-                'podio' => $jornada->equipos()->with('participantes')->orderByDesc('puntaje_total')->get(),
-            ]);
         });
+
+        return response()->json([
+            'message' => 'Jornada finalizada.',
+            'podio' => $jornada->equipos()->with('participantes')->orderByDesc('puntaje_total')->get(),
+        ]);
     }
 }
