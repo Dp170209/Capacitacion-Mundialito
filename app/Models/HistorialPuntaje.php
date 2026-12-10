@@ -20,18 +20,15 @@ class HistorialPuntaje extends Model
         'motivo',
     ];
 
-    public function equipo(): BelongsTo
-    {
+    public function equipo(): BelongsTo {
         return $this->belongsTo(Equipo::class, 'equipo_id');
     }
 
-    public function participante(): BelongsTo
-    {
+    public function participante(): BelongsTo {
         return $this->belongsTo(Participante::class, 'participante_id');
     }
 
-    public function organizador(): BelongsTo
-    {
+    public function organizador(): BelongsTo {
         return $this->belongsTo(User::class, 'user_id');
     }
 }

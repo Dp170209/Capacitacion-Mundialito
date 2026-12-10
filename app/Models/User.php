@@ -26,13 +26,11 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    public function jornadas(): HasMany
-    {
+    public function jornadas(): HasMany {
         return $this->hasMany(Jornada::class, 'user_id');
     }
 
-    public function correccionesPuntaje(): HasMany
-    {
+    public function correccionesPuntaje(): HasMany {
         return $this->hasMany(HistorialPuntaje::class, 'user_id');
     }
 }

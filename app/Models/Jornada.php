@@ -5,15 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
-// creacion de la tabla jornada con sus repectivas relaciones con las tablas de user, juego, equipo, participante y voto
 class Jornada extends Model
 {
-    use SoftDeletes;
-
-    protected $table = 'jornadas';
-
     protected $fillable = [
         'user_id',
         'juego_id',
@@ -28,27 +22,26 @@ class Jornada extends Model
     }
 
     public function juego(): BelongsTo {
-        return $this->belongsTo(Juego::class, 'juego_id');
+        return $this->belongsTo(Juego::class);
     }
 
     public function equipos(): HasMany {
-        return $this->hasMany(Equipo::class, 'jornada_id');
+        return $this->hasMany(Equipo::class);
     }
 
     public function participantes(): HasMany {
-        return $this->hasMany(Participante::class, 'jornada_id');
+        return $this->hasMany(Participante::class);
     }
 
     public function votos(): HasMany {
-        return $this->hasMany(Voto::class, 'jornada_id');
-    }
-    public function partidosCanchitas(): HasMany
-    {
-    return $this->hasMany(PartidoCanchita::class);
+        return $this->hasMany(Voto::class);
     }
 
-    public function bolasBillar(): HasMany
-    {
-    return $this->hasMany(BolaBillar::class);
+    public function partidosCanchitas(): HasMany {
+        return $this->hasMany(PartidoCanchita::class);
+    }
+
+    public function bolasBillar(): HasMany {
+        return $this->hasMany(BolaBillar::class);
     }
 }

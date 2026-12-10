@@ -16,18 +16,15 @@ class Voto extends Model
         'juego_id',
     ];
 
-    public function jornada(): BelongsTo
-    {
+    public function jornada(): BelongsTo {
         return $this->belongsTo(Jornada::class, 'jornada_id');
     }
 
-    public function participante(): BelongsTo
-    {
+    public function participante(): BelongsTo {
         return $this->belongsTo(Participante::class, 'participante_id');
     }
 
-    public function juego(): BelongsTo
-    {
+    public function juego(): BelongsTo {
         return $this->belongsTo(Juego::class, 'juego_id');
     }
 }

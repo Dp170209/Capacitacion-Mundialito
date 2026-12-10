@@ -8,9 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PartidoCanchita extends Model
 {
     protected $fillable = [
-        'jornada_id', 'equipo_local_id', 'equipo_visitante_id',
-        'ganador_equipo_id', 'es_desempate', 'estado',
+        'jornada_id',
+        'equipo_local_id',
+        'equipo_visitante_id',
+        'ganador_equipo_id',
+        'es_desempate',
+        'estado',
     ];
+
+    public function jornada(): BelongsTo
+    {
+        return $this->belongsTo(Jornada::class);
+    }
 
     public function local(): BelongsTo
     {

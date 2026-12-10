@@ -18,18 +18,15 @@ class Participante extends Model
         'puede_anotar',
     ];
 
-    public function jornada(): BelongsTo
-    {
+    public function jornada(): BelongsTo {
         return $this->belongsTo(Jornada::class, 'jornada_id');
     }
 
-    public function equipo(): BelongsTo
-    {
+    public function equipo(): BelongsTo {
         return $this->belongsTo(Equipo::class, 'equipo_id');
     }
 
-    public function votos(): HasMany
-    {
+    public function votos(): HasMany {
         return $this->hasMany(Voto::class, 'participante_id');
     }
 }
