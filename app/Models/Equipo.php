@@ -16,6 +16,7 @@ class Equipo extends Model
         'nombre',
         'puntaje_total',
         'es_ganador',
+        'estado',
     ];
 
     public function jornada(): BelongsTo
@@ -31,5 +32,9 @@ class Equipo extends Model
     public function historialPuntajes(): HasMany
     {
         return $this->hasMany(HistorialPuntaje::class, 'equipo_id');
+    }
+    public function bolasBillar(): HasMany
+    {
+    return $this->hasMany(BolaBillar::class);
     }
 }

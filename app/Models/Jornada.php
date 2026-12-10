@@ -42,4 +42,13 @@ class Jornada extends Model
     public function votos(): HasMany {
         return $this->hasMany(Voto::class, 'jornada_id');
     }
+    public function partidosCanchitas(): HasMany
+    {
+    return $this->hasMany(PartidoCanchita::class);
+    }
+
+    public function bolasBillar(): HasMany
+    {
+    return $this->hasMany(BolaBillar::class);
+    }
 }

@@ -128,6 +128,13 @@ class JornadaController extends Controller
             });
         }
 
+        $sinEquipo = $jornada->participantes()->whereNull('equipo_id')->count();
+        if ($sinEquipo > 0) {
+            return response()->json([
+                'message' => "Aún hay {$sinEquipo} participante(s) sin equipo asignado. Todos deben tener equipo antes de iniciar.",
+            ], 422);
+        }
+
         $jornada->update(['estado' => 'EN_CURSO']);
 
         return response()->json([
