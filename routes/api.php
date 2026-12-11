@@ -6,46 +6,75 @@ use App\Http\Controllers\Api\JornadaController;
 use App\Http\Controllers\Api\JuegoController;
 use App\Http\Controllers\Api\ParticipanteController;
 use App\Http\Controllers\Api\PuntajeController;
+use App\Http\Middleware\VerificarApiKey;
 use Illuminate\Support\Facades\Route;
 
-// ==========================================
-// RUTAS PÚBLICAS (Participantes y Espectadores)
-// ==========================================
-Route::get('/juegos', [JuegoController::class, 'index']);
-Route::get('/jornadas', [JornadaController::class, 'index']);
-Route::get('/jornadas/{codigo}', [JornadaController::class, 'showByCodigo']);
+//JUEGOOOOSSS
+Route::prefix('/juegos')->controller(JuegoController::class)->group(function () {
+    // Pública
+    Route::get('/', 'listar');
 
-Route::post('/jornadas/{codigo}/unirse', [ParticipanteController::class, 'unirse']);
-Route::post('/jornadas/{codigo}/votar', [ParticipanteController::class, 'votar']);
+    // Protegidas por el middleware
+    Route::middleware(VerificarApiKey::class)->group(function () {
+        Route::post('/', 'crear');
+        Route::patch('/{juego}/disponibilidad', 'cambiarDisponibilidad');
+    });
+});
 
-// Modalidad Juegos Extras (Tablero general)
-Route::post('/equipos/{equipo}/puntos', [PuntajeController::class, 'anotarParticipante']);
-Route::get('/equipos/{equipo}/historial', [PuntajeController::class, 'historialEquipo']);
+// JORNADAS
+Route::prefix('/jornadas')->controller(JornadaController::class)->group(function () {
+    // Públicas
+    Route::get('/', 'listar');
+    Route::get('/{codigo}', 'mostrarPorCodigo');
 
-// Modalidad Billar (Participante autorizado marca bola caída)
-Route::patch('/billar/bolas/{bola}/perder', [BillarController::class, 'marcarBolaPerdida']);
+    // Protegidas por el x-api-key
+    Route::middleware(VerificarApiKey::class)->group(function () {
+        Route::post('/', 'crear');
+        Route::post('/{jornada}/definir-juego', 'definirJuego');
+        Route::post('/{jornada}/asignar-equipos', 'asignarEquipos');
+        Route::post('/{jornada}/finalizar', 'finalizar');
+    });
+});
 
-// ==========================================
-// RUTAS PROTEGIDAS CON X-Api-Key (Organizador)
-// ==========================================
-Route::middleware('api.key')->group(function () {
-    Route::post('/juegos', [JuegoController::class, 'store']);
-    Route::patch('/juegos/{juego}/disponibilidad', [JuegoController::class, 'toggleDisponibilidad']);
+// participantes con funciones de inscribirse, darles permiso para corregir puntajes y votar por el juego
+Route::controller(ParticipanteController::class)->group(function () {
+    // Públicas
+    Route::post('/jornadas/{codigo}/unirse', 'unirse');
+    Route::post('/jornadas/{codigo}/votar', 'votar');
 
-    Route::post('/jornadas', [JornadaController::class, 'store']);
-    Route::post('/jornadas/{jornada}/definir-juego', [JornadaController::class, 'definirJuego']);
-    Route::post('/jornadas/{jornada}/asignar-equipos', [JornadaController::class, 'asignarEquipos']);
-    Route::post('/jornadas/{jornada}/finalizar', [JornadaController::class, 'finalizar']);
+    // Protegidas por el x-api-key
+    Route::patch('/participantes/{participante}/permiso-anotar', 'cambiarPermisoAnotar')
+        ->middleware(VerificarApiKey::class);
+});
 
-    Route::patch('/participantes/{participante}/permiso-anotar', [ParticipanteController::class, 'togglePermisoAnotar']);
-    Route::post('/equipos/{equipo}/corregir-puntos', [PuntajeController::class, 'corregirOrganizador']);
+// puntajes generales
+Route::prefix('/equipos')->controller(PuntajeController::class)->group(function () {
+    // Públicas
+    Route::post('/{equipo}/puntos', 'anotarParticipante');
+    Route::get('/{equipo}/historial', 'historialEquipo');
 
-    // Modalidad Canchitas (Matriz Round Robin y desempate)
-    Route::post('/jornadas/{jornada}/canchitas/generar-fixture', [CanchitasController::class, 'generarFixture']);
-    Route::patch('/canchitas/partidos/{partido}/ganador', [CanchitasController::class, 'registrarGanadorPartido']);
-    Route::post('/jornadas/{jornada}/canchitas/desempate', [CanchitasController::class, 'generarDesempate']);
+    // Protegidas por el x-api-key
+    Route::post('/{equipo}/corregir-puntos', 'corregirOrganizador')
+        ->middleware(VerificarApiKey::class);
+});
 
-    // Modalidad Billar (Reparto de bolas y corrección auditada)
-    Route::post('/jornadas/{jornada}/billar/asignar-bolas', [BillarController::class, 'asignarBolas']);
-    Route::patch('/billar/bolas/{bola}/corregir', [BillarController::class, 'corregirBolaOrganizador']);
+// modalidad de canchitas
+// Protegidas por el x-api-key
+Route::controller(CanchitasController::class)
+    ->group(function () {
+        Route::post('/jornadas/{jornada}/canchitas/generar-fixture', 'generarFixture');
+        Route::patch('/canchitas/partidos/{partido}/ganador', 'registrarGanadorPartido');
+        Route::post('/jornadas/{jornada}/canchitas/desempate', 'generarDesempate');
+    })->middleware(VerificarApiKey::class);
+
+// modalidad de billar
+Route::controller(BillarController::class)->group(function () {
+    // marca bola caída
+    Route::patch('/billar/bolas/{bola}/perder', 'marcarBolaPerdida');
+
+    // Protegidas por el x-api-key
+    Route::middleware(VerificarApiKey::class)->group(function () {
+        Route::post('/jornadas/{jornada}/billar/asignar-bolas', 'asignarBolas');
+        Route::patch('/billar/bolas/{bola}/corregir', 'corregirBolaOrganizador');
+    });
 });

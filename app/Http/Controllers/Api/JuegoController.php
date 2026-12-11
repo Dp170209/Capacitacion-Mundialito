@@ -9,14 +9,14 @@ use Illuminate\Http\JsonResponse;
 
 class JuegoController extends Controller
 {
-    public function index(): JsonResponse
+    public function listar(): JsonResponse
     {
         $juegos = Juego::orderBy('id')->get();
 
         return response()->json($juegos);
     }
 
-    public function store(CrearJuegoRequest $request): JsonResponse
+    public function crear(CrearJuegoRequest $request): JsonResponse
     {
         $juego = Juego::create([
             'nombre' => $request->nombre,
@@ -26,7 +26,7 @@ class JuegoController extends Controller
         return response()->json($juego, 201);
     }
 
-    public function toggleDisponibilidad(Juego $juego): JsonResponse
+    public function cambiarDisponibilidad(Juego $juego): JsonResponse
     {
         $juego->disponible = ! $juego->disponible;
         $juego->save();

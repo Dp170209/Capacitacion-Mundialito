@@ -74,7 +74,7 @@ class ParticipanteController extends Controller
         ]);
     }
 
-    public function togglePermisoAnotar(Participante $participante): JsonResponse
+    public function cambiarPermisoAnotar(Participante $participante): JsonResponse
     {
         $participante->puede_anotar = ! $participante->puede_anotar;
         $participante->save();

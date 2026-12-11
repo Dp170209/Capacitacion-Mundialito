@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class BillarController extends Controller
 {
-    // Reparte las bolas (ej. 15) entre los equipos y excluye las sobrantes
+    // Reparte las bolas (entre las 15) entre los equipos y excluye las sobrantes
     public function asignarBolas(Request $request, Jornada $jornada): JsonResponse
     {
         $totalBolas = (int) ($request->total_bolas ?? 15);

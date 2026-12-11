@@ -16,14 +16,14 @@ use Illuminate\Support\Str;
 
 class JornadaController extends Controller
 {
-    public function index(): JsonResponse
+    public function listar(): JsonResponse
     {
         $jornadas = Jornada::with(['organizador:id,name', 'juego', 'equipos'])->latest()->get();
 
         return response()->json($jornadas);
     }
 
-    public function showByCodigo(string $codigo): JsonResponse
+    public function mostrarPorCodigo(string $codigo): JsonResponse
     {
         $jornada = Jornada::with([
             'organizador:id,name',
@@ -36,7 +36,7 @@ class JornadaController extends Controller
         return response()->json($jornada);
     }
 
-    public function store(CrearJornadaRequest $request): JsonResponse
+    public function crear(CrearJornadaRequest $request): JsonResponse
     {
         $jornada = DB::transaction(function () use ($request) {
             do {
