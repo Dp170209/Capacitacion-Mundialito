@@ -1,0 +1,1849 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Laravel",
+        "version": "0.0.1"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000/api"
+        }
+    ],
+    "paths": {
+        "/billar/bolas/{bola}/perder": {
+            "patch": {
+                "operationId": "billar.marcarBolaPerdida",
+                "tags": [
+                    "Billar"
+                ],
+                "parameters": [
+                    {
+                        "name": "bola",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bola ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "\u00a1Bola perdida! Solo queda 1 equipo con bolas en la mesa: \u00a1tenemos ganador!",
+                                                "Bola marcada como perdida (roja)."
+                                            ]
+                                        },
+                                        "equipo": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Equipo"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "equipos_en_juego": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "equipo",
+                                        "equipos_en_juego"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No tienes permiso para registrar bolas perdidas."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Este equipo ya est\u00e1 eliminado."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Esta bola ya fue marcada como perdida."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/billar/asignar-bolas": {
+            "post": {
+                "operationId": "billar.asignarBolas",
+                "tags": [
+                    "Billar"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "equipos": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Equipo"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "equipos"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Equipos o cantidad de bolas insuficientes."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/billar/bolas/{bola}/corregir": {
+            "patch": {
+                "operationId": "billar.corregirBolaOrganizador",
+                "tags": [
+                    "Billar"
+                ],
+                "parameters": [
+                    {
+                        "name": "bola",
+                        "in": "path",
+                        "required": true,
+                        "description": "The bola ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Correcci\u00f3n aplicada y auditada por el organizador."
+                                        },
+                                        "bola": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/BolaBillar"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "equipo": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Equipo"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "bola",
+                                        "equipo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/canchitas/generar-fixture": {
+            "post": {
+                "operationId": "canchitas.generarFixture",
+                "tags": [
+                    "Canchitas"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "partidos": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/PartidoCanchita"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "partidos"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Se necesitan al menos 2 equipos."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/canchitas/partidos/{partido}/ganador": {
+            "patch": {
+                "operationId": "canchitas.registrarGanadorPartido",
+                "tags": [
+                    "Canchitas"
+                ],
+                "parameters": [
+                    {
+                        "name": "partido",
+                        "in": "path",
+                        "required": true,
+                        "description": "The partido ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Resultado de partido registrado."
+                                        },
+                                        "partido": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/PartidoCanchita"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "partido"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "El ganador debe ser uno de los dos equipos del partido."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "message": {
+                                                    "type": "string",
+                                                    "const": "Este partido ya fue finalizado."
+                                                }
+                                            },
+                                            "required": [
+                                                "message"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/canchitas/desempate": {
+            "post": {
+                "operationId": "canchitas.generarDesempate",
+                "tags": [
+                    "Canchitas"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Partido extra de desempate creado."
+                                        },
+                                        "partido": {
+                                            "$ref": "#/components/schemas/PartidoCanchita"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "partido"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas": {
+            "get": {
+                "operationId": "jornada.listar",
+                "tags": [
+                    "Jornada"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Jornada"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "jornada.crear",
+                "tags": [
+                    "Jornada"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CrearJornadaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Jornada"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{codigo}": {
+            "get": {
+                "operationId": "jornada.mostrarPorCodigo",
+                "tags": [
+                    "Jornada"
+                ],
+                "parameters": [
+                    {
+                        "name": "codigo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Jornada"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/definir-juego": {
+            "post": {
+                "operationId": "jornada.definirJuego",
+                "tags": [
+                    "Jornada"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "jornada": {
+                                            "$ref": "#/components/schemas/Jornada"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "jornada"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No hay juegos disponibles para sortear."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/asignar-equipos": {
+            "post": {
+                "operationId": "jornada.asignarEquipos",
+                "tags": [
+                    "Jornada"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AsignarEquiposRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Equipos listos (pueden ser de 1 o m\u00e1s integrantes). \u00a1Jornada en curso!"
+                                        },
+                                        "jornada": {
+                                            "$ref": "#/components/schemas/Jornada"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "jornada"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{jornada}/finalizar": {
+            "post": {
+                "operationId": "jornada.finalizar",
+                "tags": [
+                    "Jornada"
+                ],
+                "parameters": [
+                    {
+                        "name": "jornada",
+                        "in": "path",
+                        "required": true,
+                        "description": "The jornada ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Jornada finalizada."
+                                        },
+                                        "podio": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Equipo"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "podio"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No hay equipos en esta jornada."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/juegos": {
+            "get": {
+                "operationId": "juego.listar",
+                "tags": [
+                    "Juego"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Juego"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "operationId": "juego.crear",
+                "tags": [
+                    "Juego"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CrearJuegoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Juego"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/juegos/{juego}/disponibilidad": {
+            "patch": {
+                "operationId": "juego.cambiarDisponibilidad",
+                "tags": [
+                    "Juego"
+                ],
+                "parameters": [
+                    {
+                        "name": "juego",
+                        "in": "path",
+                        "required": true,
+                        "description": "The juego ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Disponibilidad actualizada."
+                                        },
+                                        "juego": {
+                                            "$ref": "#/components/schemas/Juego"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "juego"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{codigo}/unirse": {
+            "post": {
+                "operationId": "participante.unirse",
+                "tags": [
+                    "Participante"
+                ],
+                "parameters": [
+                    {
+                        "name": "codigo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UnirseJornadaRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Te uniste a la jornada."
+                                        },
+                                        "participante": {
+                                            "$ref": "#/components/schemas/Participante"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "participante"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/jornadas/{codigo}/votar": {
+            "post": {
+                "operationId": "participante.votar",
+                "tags": [
+                    "Participante"
+                ],
+                "parameters": [
+                    {
+                        "name": "codigo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VotarJuegoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Voto registrado."
+                                        },
+                                        "voto": {
+                                            "$ref": "#/components/schemas/Voto"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "voto"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/participantes/{participante}/permiso-anotar": {
+            "patch": {
+                "operationId": "participante.cambiarPermisoAnotar",
+                "tags": [
+                    "Participante"
+                ],
+                "parameters": [
+                    {
+                        "name": "participante",
+                        "in": "path",
+                        "required": true,
+                        "description": "The participante ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Permiso de anotaci\u00f3n actualizado."
+                                        },
+                                        "participante": {
+                                            "$ref": "#/components/schemas/Participante"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "participante"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/equipos/{equipo}/puntos": {
+            "post": {
+                "operationId": "puntaje.anotarParticipante",
+                "tags": [
+                    "Puntaje"
+                ],
+                "parameters": [
+                    {
+                        "name": "equipo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The equipo ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AnotarPuntajeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Puntos registrados."
+                                        },
+                                        "equipo": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Equipo"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "historial": {
+                                            "$ref": "#/components/schemas/HistorialPuntaje"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "equipo",
+                                        "historial"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No tienes permiso del organizador para anotar puntos."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/equipos/{equipo}/historial": {
+            "get": {
+                "operationId": "puntaje.historialEquipo",
+                "tags": [
+                    "Puntaje"
+                ],
+                "parameters": [
+                    {
+                        "name": "equipo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The equipo ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "equipo": {
+                                            "$ref": "#/components/schemas/Equipo"
+                                        },
+                                        "historial": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/HistorialPuntaje"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "equipo",
+                                        "historial"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    }
+                }
+            }
+        },
+        "/equipos/{equipo}/corregir-puntos": {
+            "post": {
+                "operationId": "puntaje.corregirOrganizador",
+                "tags": [
+                    "Puntaje"
+                ],
+                "parameters": [
+                    {
+                        "name": "equipo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The equipo ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CorregirPuntajeRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Correcci\u00f3n registrada con auditor\u00eda del organizador."
+                                        },
+                                        "equipo": {
+                                            "anyOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/Equipo"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "historial": {
+                                            "$ref": "#/components/schemas/HistorialPuntaje"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "equipo",
+                                        "historial"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AnotarPuntajeRequest": {
+                "type": "object",
+                "properties": {
+                    "participante_id": {
+                        "type": "integer"
+                    },
+                    "puntos": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "motivo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "participante_id",
+                    "puntos"
+                ],
+                "title": "AnotarPuntajeRequest"
+            },
+            "AsignarEquiposRequest": {
+                "type": "object",
+                "properties": {
+                    "modo": {
+                        "type": "string",
+                        "enum": [
+                            "MANUAL",
+                            "SORTEO"
+                        ]
+                    },
+                    "asignaciones": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "participante_id": {
+                                    "type": "integer"
+                                },
+                                "equipo_id": {
+                                    "type": "integer"
+                                }
+                            }
+                        },
+                        "minItems": 1
+                    }
+                },
+                "required": [
+                    "modo"
+                ],
+                "title": "AsignarEquiposRequest"
+            },
+            "BolaBillar": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "jornada_id": {
+                        "type": "integer"
+                    },
+                    "equipo_id": {
+                        "type": "integer"
+                    },
+                    "numero_bola": {
+                        "type": "integer"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "registrado_por_participante_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "corregido_por_user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "motivo_correccion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "jornada_id",
+                    "equipo_id",
+                    "numero_bola",
+                    "estado",
+                    "registrado_por_participante_id",
+                    "corregido_por_user_id",
+                    "motivo_correccion",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "BolaBillar"
+            },
+            "CorregirPuntajeRequest": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "integer"
+                    },
+                    "puntos": {
+                        "type": "integer"
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "user_id",
+                    "puntos",
+                    "motivo"
+                ],
+                "title": "CorregirPuntajeRequest"
+            },
+            "CrearJornadaRequest": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "titulo": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "metodo_seleccion": {
+                        "type": "string",
+                        "enum": [
+                            "VOTACION",
+                            "SORTEO"
+                        ]
+                    },
+                    "equipos": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "minItems": 2
+                    }
+                },
+                "required": [
+                    "titulo",
+                    "metodo_seleccion",
+                    "equipos"
+                ],
+                "title": "CrearJornadaRequest"
+            },
+            "CrearJuegoRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "disponible": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "nombre"
+                ],
+                "title": "CrearJuegoRequest"
+            },
+            "Equipo": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "jornada_id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "puntaje_total": {
+                        "type": "integer"
+                    },
+                    "es_ganador": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "estado": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "jornada_id",
+                    "nombre",
+                    "puntaje_total",
+                    "es_ganador",
+                    "created_at",
+                    "updated_at",
+                    "estado"
+                ],
+                "title": "Equipo"
+            },
+            "HistorialPuntaje": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "equipo_id": {
+                        "type": "integer"
+                    },
+                    "participante_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "user_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "puntos": {
+                        "type": "integer"
+                    },
+                    "es_correccion": {
+                        "type": "string"
+                    },
+                    "motivo": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "equipo_id",
+                    "participante_id",
+                    "user_id",
+                    "puntos",
+                    "es_correccion",
+                    "motivo",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "HistorialPuntaje"
+            },
+            "Jornada": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "user_id": {
+                        "type": "integer"
+                    },
+                    "juego_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "titulo": {
+                        "type": "string"
+                    },
+                    "codigo": {
+                        "type": "string"
+                    },
+                    "metodo_seleccion": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "deleted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "juego_id",
+                    "titulo",
+                    "codigo",
+                    "metodo_seleccion",
+                    "estado",
+                    "created_at",
+                    "updated_at",
+                    "deleted_at"
+                ],
+                "title": "Jornada"
+            },
+            "Juego": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "disponible": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "deleted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nombre",
+                    "disponible",
+                    "created_at",
+                    "updated_at",
+                    "deleted_at"
+                ],
+                "title": "Juego"
+            },
+            "Participante": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "jornada_id": {
+                        "type": "integer"
+                    },
+                    "equipo_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "nombre_apodo": {
+                        "type": "string"
+                    },
+                    "puede_anotar": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "jornada_id",
+                    "equipo_id",
+                    "nombre_apodo",
+                    "puede_anotar",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Participante"
+            },
+            "PartidoCanchita": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "jornada_id": {
+                        "type": "integer"
+                    },
+                    "equipo_local_id": {
+                        "type": "integer"
+                    },
+                    "equipo_visitante_id": {
+                        "type": "integer"
+                    },
+                    "ganador_equipo_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "es_desempate": {
+                        "type": "string"
+                    },
+                    "estado": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "jornada_id",
+                    "equipo_local_id",
+                    "equipo_visitante_id",
+                    "ganador_equipo_id",
+                    "es_desempate",
+                    "estado",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "PartidoCanchita"
+            },
+            "UnirseJornadaRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre_apodo": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "nombre_apodo"
+                ],
+                "title": "UnirseJornadaRequest"
+            },
+            "VotarJuegoRequest": {
+                "type": "object",
+                "properties": {
+                    "participante_id": {
+                        "type": "integer"
+                    },
+                    "juego_id": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "participante_id",
+                    "juego_id"
+                ],
+                "title": "VotarJuegoRequest"
+            },
+            "Voto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "jornada_id": {
+                        "type": "integer"
+                    },
+                    "participante_id": {
+                        "type": "integer"
+                    },
+                    "juego_id": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "jornada_id",
+                    "participante_id",
+                    "juego_id",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Voto"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
